@@ -3,14 +3,17 @@ package fi.vesas.aoc2026;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 
-public class Day1 {
+public final class Day1 {
+
+    private Day1() {}
  
-    public static class Data implements Comparable {
+    public static class Data {
         public String key;
         public int count;
 
@@ -20,31 +23,15 @@ public class Day1 {
         }
 
         public void increment() { this.count++; }
-
-        public int compareTo(Object o) {
-
-            if(o instanceof Data data) {
-
-                if(data.count > this.count) {
-                    return 1;
-                }
-                else if(data.count < this.count) {
-                    return -1;
-                }
-                return 0;
-            }
-
-            return 0;
-        }
     }
 
-    public static void main(String[] args) throws IOException {
+    private static void doit(final String fileName, Comparator<Data> comparator) throws IOException {
         
-        Path path = Path.of("src/main/resources/day1input");
+        Path path = Path.of(fileName);
 
         List<String> lines = Files.readAllLines(path);
         
-        PriorityQueue<Data> queue = new PriorityQueue<>();
+        PriorityQueue<Data> queue = new PriorityQueue<>(comparator);
         Map<String, Data> buckets = new HashMap<>();
 
         for(String value : lines) {
@@ -71,5 +58,22 @@ public class Day1 {
         long result = Integer.parseInt(first.key) * Integer.parseInt(second.key) * Integer.parseInt(third.key);
 
         System.out.println("result: " + result);
+    }
+
+    public static void main(String[] args) throws IOException {
+
+        Comparator<Data> comparator = (Data d1, Data d2) -> {
+            if(d1.count < d2.count) {
+                    return 1;
+                }
+                else if(d1.count > d2.count) {
+                    return -1;
+                }
+                return 0;
+        };
+
+        final String fileName = "src/main/resources/day1input";
+        Day1.doit(fileName, comparator);
+        Day1.doit(fileName, comparator.reversed());
     }
 }
