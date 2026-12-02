@@ -3,11 +3,6 @@ package fi.vesas.aoc2026;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.PriorityQueue;
 
 public final class Day2 {
 
@@ -15,6 +10,24 @@ public final class Day2 {
 
     private static String waypoints = "roygbv";
     private static int waypointsLen = waypoints.length();
+
+    private static int waypointIndex(char c) {
+        int i = switch (c) {
+            case 'r' -> 0;
+            case 'o' -> 1;
+            case 'y' -> 2;
+            case 'g' -> 3;
+            case 'b' -> 4;
+            case 'v' -> 5;
+            default  -> -1;
+        };
+        
+        return i;
+    }
+
+    private static int previousIndex(int index) {
+        return index > 0 ? index - 1 : 5;
+    }
 
     private static void doit1(final String fileName) throws IOException {
         final String program = readProgram(fileName);
@@ -24,66 +37,65 @@ public final class Day2 {
     private static void doit2(final String fileName) throws IOException {
         String program = readProgram(fileName);
         program = arrangeProgramForMaxDistance(program);
+
+        System.out.println("rearranged program: " + program);
         programDistance(program);
     }
 
-    private static char bestInstruction(char currentChar, int [] waypoint_counts) {
+    private static char bestInstruction(char currentChar, int [] waypointCounts) {
 
-        if(currentChar == 'r') {
-            if(waypoint_counts[0] > 0)
-                return 'r';
-            if(waypoint_counts[5] > 0)
-                return 'v';
-            if(waypoint_counts[4] > 0)
-                return 'b';
-            if(waypoint_counts[3] > 0)
-                return 'g';
-            if(waypoint_counts[2] > 0)
-                return 'y';
-            if(waypoint_counts[1] > 0)
-                return 'o';
+        int bestIndex = waypointIndex(currentChar);
+
+        for(int i = 0; i < waypointsLen; i++) {
+            if(waypointCounts[bestIndex] > 0) {
+                return waypoints.charAt(bestIndex);
+            }
+
+            // the next best index is the previous
+            bestIndex = previousIndex(bestIndex);
         }
-        if(currentChar == '0') {
-            if(waypoint_counts[0] > 0)
-                return 'r';
-            if(waypoint_counts[5] > 0)
-                return 'v';
-            if(waypoint_counts[4] > 0)
-                return 'b';
-            if(waypoint_counts[3] > 0)
-                return 'g';
-            if(waypoint_counts[2] > 0)
-                return 'y';
-            if(waypoint_counts[1] > 0)
-                return 'o';
-        } 
+
+        // no more best instructions found
+        return '-';
     }
 
     private static String arrangeProgramForMaxDistance(final String program) {
 
-        int [] waypoint_counts = new int[waypointsLen];
+        int [] waypointCounts = new int[waypointsLen];
 
         for(int i = 0; i < program.length(); i++) {
             char instruction = program.charAt(i);
 
             if(instruction == 'r')
-                waypoint_counts[0]++;
+                waypointCounts[0]++;
             else if(instruction == 'o')
-                waypoint_counts[1]++;
+                waypointCounts[1]++;
             else if(instruction == 'y')
-                waypoint_counts[2]++;
+                waypointCounts[2]++;
             else if(instruction == 'g')
-                waypoint_counts[3]++;
+                waypointCounts[3]++;
             else if(instruction == 'b')
-                waypoint_counts[4]++;
+                waypointCounts[4]++;
             else if(instruction == 'v')
-                waypoint_counts[5]++;
+                waypointCounts[5]++;
         }
 
-        char currentChar = program.charAt(0);
+        //char currentChar = program.charAt(0);
+        char currentChar = 'r'; // robot starts with red waypoint
         
-
         StringBuilder builder = new StringBuilder(program.length());
+
+        char best = bestInstruction(currentChar, waypointCounts);
+
+        while(best != '-') {
+            builder.repeat(best, waypointCounts[waypointIndex(best)]);
+
+            // this instruction is spent, mark it zero
+            waypointCounts[waypointIndex(best)] = 0;
+            currentChar = best;
+            best = bestInstruction(currentChar, waypointCounts);
+        }
+        
 
         return builder.toString();
     }
