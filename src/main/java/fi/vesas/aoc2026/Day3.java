@@ -29,6 +29,23 @@ public class Day3 {
         System.out.println("Count: " + count);
     }
 
+    private static void doit2(final String fileName) throws IOException {
+        final List<String> input = readInput(fileName);
+        int qwe = 0;
+
+        ForestMap fmap = new ForestMap(input);
+
+        int count = 0;
+
+        for(int y = 0; y < fmap.getMapSizeY(); y++) {
+            for(int x = 0; x < fmap.getMapSizeX(); x++) {
+                count += fmap.countSquaresFromWithRotation(x, y);
+            }
+        }
+
+        System.out.println("Count: " + count);
+    }
+
 
     public static class ForestMap {
 
@@ -102,11 +119,48 @@ public class Day3 {
 
             return count;
         }
+
+        // count starting from location, only to the right and down
+        public int countSquaresFromWithRotation(final int x, final int y) {
+
+            // if no forest at x,y there cannot be a match
+            if(!forestAt(x, y)) {
+                return 0;
+            }
+
+            int count = 0;
+
+            for(int xCounter = x + 1; xCounter < map_size_x; xCounter++) {
+                for(int yCounter = y; yCounter < map_size_y; yCounter++) {
+            
+                    if(forestAt(xCounter, yCounter)) {
+                    
+                        int distX = xCounter - x;
+                        int distY = yCounter - y;
+
+                        // first is the starting points "mirror" 
+                        int firstX = x - distY;
+                        int firstY = y + distX;
+
+                        // second is the x/y counter points "mirror" 
+                        int secondX = xCounter - distY;
+                        int secondY = yCounter + distX;
+
+                        if(forestAt(firstX, firstY) && forestAt(secondX, secondY)) {
+                            count++;
+                        }
+                    }
+                }
+            }
+
+            return count;
+        }
     }
 
     public static void main(String[] args) throws IOException {
 
         final String fileName = "src/main/resources/day3input";
         Day3.doit1(fileName);
+        Day3.doit2(fileName);
     }
 }
